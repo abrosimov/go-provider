@@ -2,7 +2,7 @@ module github.com/abrosimov/go-provider
 
 go 1.23.0
 
-toolchain go1.24.4
+toolchain go1.27.5
 
 require (
 	github.com/mattn/go-isatty v0.0.20
