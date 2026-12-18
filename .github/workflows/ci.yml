@@ -5,6 +5,9 @@ on:
     branches: [master]
   pull_request:
     branches: [master]
+  # Gives the head of master a run of required again when it has none, so
+  # its absence never needs a commit to fix.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -30,12 +33,19 @@ jobs:
         with:
           args: -color
 
-  # The one check the default branch requires. Every other job belongs in
-  # needs; a job skipped on purpose does not fail it.
+  # Scans the commits this change adds for secrets.
+  gitleaks:
+    name: gitleaks
+    permissions:
+      contents: read
+    uses: abrosimov/.github/.github/workflows/gitleaks.yml@d00fc2911ea866abe9d2073283bfc60f4af4d624 # master
+
+  # The one check the baseline ruleset requires, in every repository. Every
+  # other job belongs in needs; a job skipped on purpose does not fail it.
   required:
     name: required
     if: always()
-    needs: [actionlint]
+    needs: [actionlint, gitleaks]
     runs-on: ubuntu-26.04
     steps:
       - name: All jobs passed
