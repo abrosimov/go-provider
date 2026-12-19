@@ -177,8 +177,6 @@ func ProvideMultiValueGuaranteed[T any, V SafetyGuarantor[T]](vc ...GuaranteedVa
 	}
 
 	stdValueCreators := make([]ValueCreator[T], 0, len(vc))
-	st := make([]GuaranteedValueCreator[T, V], 0)
-	_ = st
 	for _, creator := range vc {
 		stdValueCreators = append(stdValueCreators,
 			DefaultValueCreator[T]{
