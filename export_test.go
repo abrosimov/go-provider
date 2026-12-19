@@ -25,3 +25,7 @@ func SendMessageToMailbox(m *mailbox) error {
 func DestroyMailBox(m *mailbox) error {
 	return m.destroy()
 }
+
+type TypedSyncMapForTest[K comparable, V any] struct {
+	typedSyncMap[K, V]
+}

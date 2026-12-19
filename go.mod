@@ -5,7 +5,6 @@ go 1.23.0
 toolchain go1.27.5
 
 require (
-	github.com/abrosimov/go-devtools v0.0.8
 	github.com/rs/zerolog v1.32.0
 	github.com/stretchr/testify v1.9.0
 )
