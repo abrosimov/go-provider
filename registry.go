@@ -5,8 +5,6 @@ import (
 	"fmt"
 	"reflect"
 	"sync"
-
-	"github.com/abrosimov/go-devtools/typesx"
 )
 
 var (
@@ -17,19 +15,15 @@ var (
 	ErrInvalidProviderType             = errors.New("invalid provider type")
 )
 
+const defaultRegistryName = "default"
+
 var (
 	defaultRegistry    *Registry
 	defaultRegistryMtx sync.Mutex
 )
 
 func init() {
-	defaultRegistry = &Registry{
-		name:                "default",
-		providers:           typesx.NewTypedSyncMap[reflect.Type, valueProvider](),
-		multiValueProviders: typesx.NewTypedSyncMap[reflect.Type, multiValueProviderBase](),
-		registeredTypes:     typesx.NewTypedSyncMap[reflect.Type, providerType](),
-		mailboxes:           typesx.NewTypedSyncMap[string, *mailbox](),
-	}
+	defaultRegistry = NewRegistry(defaultRegistryName)
 }
 
 type providerType string
@@ -61,11 +55,10 @@ type Registry struct {
 	//nolint:godox // silence
 	// TODO: very naive approach, need to benchmark on it's performance
 	// 	map[reflect.Type]valueProvider might be more efficient?
-	providers           typesx.TypedSyncMap[reflect.Type, valueProvider]
-	multiValueProviders typesx.TypedSyncMap[reflect.Type, multiValueProviderBase]
-	registeredTypes     typesx.TypedSyncMap[reflect.Type, providerType]
-	mailboxes           typesx.TypedSyncMap[string, *mailbox]
-	// providedTypes       []string
+	providers           typedSyncMap[reflect.Type, valueProvider]
+	multiValueProviders typedSyncMap[reflect.Type, multiValueProviderBase]
+	registeredTypes     typedSyncMap[reflect.Type, providerType]
+	mailboxes           typedSyncMap[string, *mailbox]
 }
 
 type CreateFn[T any] func() (*T, error)
@@ -73,13 +66,7 @@ type CreateGuaranteedFn[T any, V SafetyGuarantor[T]] func() *T
 type CreateMultiGuaranteedFn[T any, V SafetyGuarantor[T]] func(string) *T
 
 func NewRegistry(name string) *Registry {
-	return &Registry{
-		name:                name,
-		providers:           typesx.NewTypedSyncMap[reflect.Type, valueProvider](),
-		multiValueProviders: typesx.NewTypedSyncMap[reflect.Type, multiValueProviderBase](),
-		registeredTypes:     typesx.NewTypedSyncMap[reflect.Type, providerType](),
-		mailboxes:           typesx.NewTypedSyncMap[string, *mailbox](),
-	}
+	return &Registry{name: name}
 }
 
 func (r *Registry) destroy() {
@@ -103,13 +90,7 @@ func (r *Registry) destroy() {
 func ResetRegistry() error {
 	defaultRegistryMtx.Lock()
 	oldRegistry := defaultRegistry
-	defaultRegistry = &Registry{
-		name:                "default",
-		providers:           typesx.NewTypedSyncMap[reflect.Type, valueProvider](),
-		multiValueProviders: typesx.NewTypedSyncMap[reflect.Type, multiValueProviderBase](),
-		registeredTypes:     typesx.NewTypedSyncMap[reflect.Type, providerType](),
-		mailboxes:           typesx.NewTypedSyncMap[string, *mailbox](),
-	}
+	defaultRegistry = NewRegistry(defaultRegistryName)
 	defaultRegistryMtx.Unlock()
 
 	oldRegistry.destroy()
