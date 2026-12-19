@@ -49,8 +49,6 @@ func newMultiValueProvider[T any](vc ...ValueCreator[T]) (*multiValueProvider[T]
 }
 
 // merge merges two multiValueProvider[T] instances into one.
-//
-//nolint:unused // idk why linter thinks that this function is unused
 func (mvp *multiValueProvider[T]) merge(mvp2 *multiValueProvider[T]) error {
 	mvp.creatorsMtx.Lock()
 	defer mvp.creatorsMtx.Unlock()
